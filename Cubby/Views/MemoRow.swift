@@ -8,40 +8,44 @@ import SwiftUI
 struct MemoRow: View {
     @EnvironmentObject var state: AppState
     let memo: Memo
+    var showsCard: Bool = true
 
     private var serverURL: URL? { state.account?.url }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            // Header
-            HStack(spacing: 6) {
-                if memo.isPinned {
-                    Image(systemName: "pin.fill")
-                        .font(.caption2)
-                        .foregroundStyle(.orange)
-                }
-                Text(memo.creatorHandle)
-                    .font(.subheadline.weight(.semibold))
-                Spacer()
-                Image(systemName: memo.vis.icon)
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                Text(Theme.relative(memo.createTime))
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .center, spacing: 10) {
+                Avatar(handle: memo.creatorHandle)
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 6) {
+                        Text(memo.creatorHandle)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(Theme.ink)
+                        if memo.isPinned {
+                            Image(systemName: "pin.fill")
+                                .font(.caption2)
+                                .foregroundStyle(.orange)
+                        }
+                    }
+                    HStack(spacing: 6) {
+                        Image(systemName: memo.vis.icon)
+                        Text(Theme.relative(memo.createTime))
+                    }
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.inkFaint)
+                }
+                Spacer(minLength: 0)
             }
 
-            // Body
             Text(Theme.markdown(memo.content))
                 .font(.body)
+                .foregroundStyle(Theme.ink)
                 .textSelection(.enabled)
 
-            // Image attachments
             if let images = memo.attachments?.filter(\.isImage), !images.isEmpty {
                 attachmentGrid(images)
             }
 
-            // Tags
             if let tags = memo.tags, !tags.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 6) {
@@ -50,10 +54,8 @@ struct MemoRow: View {
                 }
             }
 
-            // Footer actions
-            HStack(spacing: 22) {
-                actionButton("bubble.left", label: reactionSummary) { }   // opens detail via row tap
-                    .allowsHitTesting(false)
+            HStack(spacing: 18) {
+                actionButton("bubble.left", label: reactionSummary)
                 Button { Task { await state.react(memo) } } label: {
                     Label("React", systemImage: "hand.thumbsup")
                 }
@@ -65,11 +67,12 @@ struct MemoRow: View {
             }
             .buttonStyle(.borderless)
             .font(.caption.weight(.semibold))
-            .foregroundStyle(Theme.accent)
+            .foregroundStyle(Theme.icon)
             .labelStyle(.iconOnly)
-            .padding(.top, 2)
         }
-        .padding(.vertical, 2)
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .modifier(OptionalCard(enabled: showsCard))
     }
 
     private var reactionSummary: String {
@@ -77,11 +80,12 @@ struct MemoRow: View {
         return count > 0 ? "\(count)" : ""
     }
 
-    private func actionButton(_ system: String, label: String, action: @escaping () -> Void) -> some View {
+    private func actionButton(_ system: String, label: String) -> some View {
         HStack(spacing: 4) {
             Image(systemName: system)
             if !label.isEmpty { Text(label) }
         }
+        .allowsHitTesting(false)
     }
 
     @ViewBuilder
@@ -95,17 +99,29 @@ struct MemoRow: View {
                         case .success(let image):
                             image.resizable().scaledToFill()
                         case .failure:
-                            Color(.secondarySystemBackground)
-                                .overlay(Image(systemName: "photo").foregroundStyle(.secondary))
+                            Theme.well
+                                .overlay(Image(systemName: "photo").foregroundStyle(Theme.inkFaint))
                         default:
-                            Color(.secondarySystemBackground)
+                            Theme.well
                                 .overlay(ProgressView())
                         }
                     }
                     .frame(height: images.count == 1 ? 200 : 130)
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 }
             }
+        }
+    }
+}
+
+private struct OptionalCard: ViewModifier {
+    let enabled: Bool
+
+    func body(content: Content) -> some View {
+        if enabled {
+            content.cubbyCard()
+        } else {
+            content
         }
     }
 }

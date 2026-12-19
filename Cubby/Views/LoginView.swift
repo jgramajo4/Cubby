@@ -14,16 +14,18 @@ struct LoginView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: 24) {
-                    VStack(spacing: 8) {
-                        Text(Theme.cubby).font(.system(size: 56))
-                        Text("Cubby").font(.largeTitle.weight(.heavy))
+                VStack(spacing: 28) {
+                    VStack(spacing: 10) {
+                        Text(Theme.cubby).font(.system(size: 52))
+                        Text("Cubby")
+                            .font(.largeTitle.weight(.bold))
+                            .foregroundStyle(Theme.ink)
                         Text("A cozy little client for your Memos server.")
                             .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Theme.inkSecondary)
                             .multilineTextAlignment(.center)
                     }
-                    .padding(.top, 40)
+                    .padding(.top, 36)
 
                     VStack(alignment: .leading, spacing: 16) {
                         field(title: "Server URL",
@@ -38,35 +40,38 @@ struct LoginView: View {
 
                         Text("Create a token on your server: **Settings → My Account → Access Tokens**, then paste it here.")
                             .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                    .padding(.horizontal, 4)
+                            .foregroundStyle(Theme.inkSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
 
-                    if let error = state.errorMessage {
-                        Text(error)
-                            .font(.footnote)
-                            .foregroundStyle(.red)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-
-                    Button {
-                        Task { await state.logIn(serverURL: server, token: token) }
-                    } label: {
-                        if state.isLoading {
-                            ProgressView().tint(.white)
-                        } else {
-                            Text("Connect")
+                        if let error = state.errorMessage {
+                            Text(error)
+                                .font(.footnote)
+                                .foregroundStyle(.red)
+                                .frame(maxWidth: .infinity, alignment: .leading)
                         }
+
+                        Button {
+                            Task { await state.logIn(serverURL: server, token: token) }
+                        } label: {
+                            if state.isLoading {
+                                ProgressView().tint(.white)
+                            } else {
+                                Text("Connect")
+                            }
+                        }
+                        .buttonStyle(MemoButtonStyle(fillsWidth: true))
+                        .disabled(server.isEmpty || token.isEmpty || state.isLoading)
+                        .opacity(server.isEmpty || token.isEmpty ? 0.45 : 1)
                     }
-                    .buttonStyle(MemoButtonStyle())
-                    .disabled(server.isEmpty || token.isEmpty || state.isLoading)
-                    .opacity(server.isEmpty || token.isEmpty ? 0.5 : 1)
+                    .padding(18)
+                    .cubbyCard()
 
                     Spacer(minLength: 20)
                 }
-                .padding(20)
+                .padding(.horizontal, 20)
+                .padding(.bottom, 24)
             }
-            .background(Theme.accentSoft.ignoresSafeArea())
+            .background(Theme.canvas.ignoresSafeArea())
         }
     }
 
@@ -77,9 +82,9 @@ struct LoginView: View {
                        keyboard: UIKeyboardType = .default,
                        secure: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(title.uppercased())
-                .font(.caption2.weight(.bold))
-                .foregroundStyle(.secondary)
+            Text(title)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(Theme.inkSecondary)
             Group {
                 if secure {
                     SecureField(placeholder, text: text)
@@ -90,8 +95,9 @@ struct LoginView: View {
                         .autocorrectionDisabled()
                 }
             }
-            .padding(12)
-            .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 12))
+            .padding(.horizontal, 12)
+            .padding(.vertical, 12)
+            .background(Theme.well, in: RoundedRectangle(cornerRadius: Theme.controlRadius, style: .continuous))
         }
     }
 }

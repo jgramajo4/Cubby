@@ -18,9 +18,6 @@ struct RootView: View {
 }
 
 struct MainView: View {
-    @EnvironmentObject var state: AppState
-    @State private var showCompose = false
-
     var body: some View {
         TabView {
             NavigationStack {
@@ -33,18 +30,6 @@ struct MainView: View {
             }
             .tabItem { Label("Server", systemImage: "server.rack") }
         }
-        .overlay(alignment: .bottomTrailing) {
-            Button {
-                showCompose = true
-            } label: {
-                Label("MEMO!", systemImage: "square.and.pencil")
-            }
-            .buttonStyle(MemoButtonStyle())
-            .padding(.trailing, 18)
-            .padding(.bottom, 62)   // sits above the tab bar
-        }
-        .sheet(isPresented: $showCompose) {
-            ComposeView()
-        }
+        .tint(Theme.accent)
     }
 }

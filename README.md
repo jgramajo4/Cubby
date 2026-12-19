@@ -55,7 +55,7 @@ Models.swift         Codable types mirroring the Memos API
 MemosClient.swift    async REST wrapper (list/create/delete/pin/react/comment)
 AccountStore.swift   Keychain persistence for {serverURL, token}
 AppState.swift       @MainActor ObservableObject — single source of truth
-Theme.swift          accent color, Markdown render, the bouncy MEMO! button
+Theme.swift          canvas, cards, accent, Markdown render, the MEMO! button
 Views/
   RootView.swift     login gate + tab shell + floating compose button
   LoginView.swift    onboarding

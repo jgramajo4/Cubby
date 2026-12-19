@@ -7,11 +7,13 @@ import SwiftUI
 
 struct TimelineView: View {
     @EnvironmentObject var state: AppState
+    @State private var showCompose = false
 
     var body: some View {
         Group {
             if state.isLoading && state.memos.isEmpty {
                 ProgressView("Loading your timeline…")
+                    .tint(Theme.accent)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if state.memos.isEmpty, let error = state.errorMessage {
                 errorState(error)
@@ -23,7 +25,11 @@ struct TimelineView: View {
                         NavigationLink(value: memo) {
                             MemoRow(memo: memo)
                         }
-                        .listRowInsets(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16))
+                        .buttonStyle(.plain)
+                        .navigationLinkIndicatorVisibility(.hidden)
+                        .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
                         .task { await state.loadMoreIfNeeded(current: memo) }
                         .swipeActions(edge: .trailing) {
                             Button(role: .destructive) {
@@ -40,23 +46,42 @@ struct TimelineView: View {
                     }
                 }
                 .listStyle(.plain)
+                .scrollContentBackground(.hidden)
                 .navigationDestination(for: Memo.self) { MemoDetailView(memo: $0) }
+                .safeAreaInset(edge: .bottom) {
+                    Color.clear.frame(height: 64)
+                }
             }
         }
+        .background(Theme.canvas.ignoresSafeArea())
         .navigationTitle("Home")
-        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarTitleDisplayMode(.large)
+        .toolbarBackground(Theme.canvas, for: .navigationBar)
         .refreshable { await state.refresh() }
         .task { await state.loadInitialIfNeeded() }
+        .overlay(alignment: .bottomTrailing) {
+            Button {
+                showCompose = true
+            } label: {
+                Label("MEMO!", systemImage: "square.and.pencil")
+            }
+            .buttonStyle(MemoButtonStyle())
+            .padding(.trailing, 18)
+            .padding(.bottom, 12)
+        }
+        .sheet(isPresented: $showCompose) {
+            ComposeView()
+        }
     }
 
     private func errorState(_ message: String) -> some View {
         VStack(spacing: 14) {
             Image(systemName: "wifi.exclamationmark")
-                .font(.system(size: 40))
-                .foregroundStyle(.secondary)
+                .font(.system(size: 36))
+                .foregroundStyle(Theme.inkFaint)
             Text(message)
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.inkSecondary)
                 .multilineTextAlignment(.center)
             Button {
                 Task { await state.refresh() }
@@ -64,6 +89,7 @@ struct TimelineView: View {
                 Label("Retry", systemImage: "arrow.clockwise")
             }
             .buttonStyle(.bordered)
+            .tint(Theme.accent)
         }
         .padding(32)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -74,9 +100,10 @@ struct TimelineView: View {
             Text(Theme.cubby).font(.system(size: 44))
             Text("No memos yet")
                 .font(.headline)
+                .foregroundStyle(Theme.ink)
             Text("Tap **MEMO!** to capture your first thought.")
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.inkSecondary)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
