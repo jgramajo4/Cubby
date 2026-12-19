@@ -29,36 +29,54 @@ struct MemoDetailView: View {
                     }
                 }
 
-                Divider()
-
-                Text("Comments").font(.headline)
+                Text("Comments")
+                    .font(.headline)
+                    .foregroundStyle(Theme.ink)
 
                 if loadingComments {
-                    ProgressView().frame(maxWidth: .infinity)
+                    ProgressView()
+                        .tint(Theme.accent)
+                        .frame(maxWidth: .infinity)
                 } else if comments.isEmpty {
                     Text("No comments yet.")
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.inkSecondary)
                 } else {
                     ForEach(comments) { c in
-                        VStack(alignment: .leading, spacing: 4) {
-                            HStack {
-                                Text(c.creatorHandle).font(.caption.weight(.semibold))
-                                Spacer()
-                                Text(Theme.relative(c.createTime))
-                                    .font(.caption2).foregroundStyle(.secondary)
+                        HStack(alignment: .top, spacing: 10) {
+                            Avatar(handle: c.creatorHandle, size: 28)
+                            VStack(alignment: .leading, spacing: 4) {
+                                HStack {
+                                    Text(c.creatorHandle)
+                                        .font(.caption.weight(.semibold))
+                                        .foregroundStyle(Theme.ink)
+                                    Spacer()
+                                    Text(Theme.relative(c.createTime))
+                                        .font(.caption2)
+                                        .foregroundStyle(Theme.inkFaint)
+                                }
+                                Text(Theme.markdown(c.content))
+                                    .font(.subheadline)
+                                    .foregroundStyle(Theme.ink)
                             }
-                            Text(Theme.markdown(c.content)).font(.subheadline)
                         }
                         .padding(12)
-                        .background(Theme.accentSoft, in: RoundedRectangle(cornerRadius: 12))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .strokeBorder(Theme.line, lineWidth: 1)
+                        )
                     }
                 }
             }
             .padding(16)
         }
+        .background(Theme.canvas.ignoresSafeArea())
         .navigationTitle("Memo")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(Theme.canvas, for: .navigationBar)
+        .toolbar(.hidden, for: .tabBar)
         .safeAreaInset(edge: .bottom) { composer }
         .task { await loadComments() }
     }
@@ -66,16 +84,24 @@ struct MemoDetailView: View {
     private var composer: some View {
         HStack(spacing: 10) {
             TextField("Add a comment…", text: $newComment, axis: .vertical)
-                .textFieldStyle(.roundedBorder)
                 .lineLimit(1...4)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 10)
+                .background(Theme.well, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             Button {
                 Task { await postComment() }
             } label: {
-                Image(systemName: "paperplane.fill")
+                Image(systemName: "arrow.up")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 34, height: 34)
+                    .background(Theme.accent, in: Circle())
             }
             .disabled(newComment.trimmingCharacters(in: .whitespaces).isEmpty || posting)
+            .opacity(newComment.trimmingCharacters(in: .whitespaces).isEmpty || posting ? 0.4 : 1)
         }
-        .padding(12)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
         .background(.bar)
     }
 

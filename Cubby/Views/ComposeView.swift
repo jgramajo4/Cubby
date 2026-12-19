@@ -21,18 +21,19 @@ struct ComposeView: View {
                 TextEditor(text: $text)
                     .focused($focused)
                     .font(.body)
-                    .padding(12)
+                    .foregroundStyle(Theme.ink)
+                    .scrollContentBackground(.hidden)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 8)
                     .overlay(alignment: .topLeading) {
                         if text.isEmpty {
                             Text("What's on your mind? Markdown welcome.")
-                                .foregroundStyle(.secondary)
-                                .padding(.horizontal, 17)
-                                .padding(.vertical, 20)
+                                .foregroundStyle(Theme.inkFaint)
+                                .padding(.horizontal, 21)
+                                .padding(.vertical, 16)
                                 .allowsHitTesting(false)
                         }
                     }
-
-                Divider()
 
                 HStack {
                     Menu {
@@ -42,16 +43,15 @@ struct ComposeView: View {
                             }
                         }
                     } label: {
-                        Label(visibility.label, systemImage: visibility.icon)
-                            .font(.subheadline.weight(.semibold))
+                        Pill(text: visibility.label, systemImage: visibility.icon)
                     }
                     Spacer()
                     Text("\(text.count)")
                         .font(.caption.monospacedDigit())
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.inkFaint)
                 }
                 .padding(.horizontal, 16)
-                .padding(.vertical, 10)
+                .padding(.vertical, 12)
 
                 if let error {
                     Text(error)
@@ -61,8 +61,10 @@ struct ComposeView: View {
                         .padding(.bottom, 8)
                 }
             }
+            .background(Theme.canvas.ignoresSafeArea())
             .navigationTitle("New memo")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(Theme.canvas, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
@@ -71,7 +73,7 @@ struct ComposeView: View {
                     Button {
                         Task { await post() }
                     } label: {
-                        if isPosting { ProgressView() } else { Text("MEMO!").fontWeight(.heavy) }
+                        if isPosting { ProgressView() } else { Text("MEMO!").fontWeight(.semibold) }
                     }
                     .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || isPosting)
                 }

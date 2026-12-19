@@ -14,6 +14,7 @@ struct CubbyApp: App {
             RootView()
                 .environmentObject(state)
                 .tint(Theme.accent)
+                .background(Theme.canvas)
         }
     }
 }
