@@ -47,7 +47,6 @@ struct TimelineView: View {
                 }
                 .listStyle(.plain)
                 .scrollContentBackground(.hidden)
-                .contentMargins(.bottom, 96, for: .scrollContent)
                 .navigationDestination(for: Memo.self) { MemoDetailView(memo: $0) }
             }
         }
@@ -57,15 +56,20 @@ struct TimelineView: View {
         .toolbarBackground(Theme.canvas, for: .navigationBar)
         .refreshable { await state.refresh() }
         .task { await state.loadInitialIfNeeded() }
-        .overlay(alignment: .bottomTrailing) {
-            Button {
-                showCompose = true
-            } label: {
-                Label("MEMO!", systemImage: "square.and.pencil")
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            HStack {
+                Spacer()
+                Button {
+                    showCompose = true
+                } label: {
+                    Label("MEMO!", systemImage: "square.and.pencil")
+                }
+                .buttonStyle(MemoButtonStyle())
             }
-            .buttonStyle(MemoButtonStyle())
-            .padding(.trailing, 18)
-            .padding(.bottom, 18)
+            .padding(.horizontal, 18)
+            .padding(.top, 8)
+            .padding(.bottom, 10)
+            .background(Theme.canvas.opacity(0.94))
         }
         .sheet(isPresented: $showCompose) {
             ComposeView()
