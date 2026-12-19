@@ -61,7 +61,7 @@ struct LoginView: View {
                         }
                         .buttonStyle(MemoButtonStyle(fillsWidth: true))
                         .disabled(server.isEmpty || token.isEmpty || state.isLoading)
-                        .opacity(server.isEmpty || token.isEmpty ? 0.45 : 1)
+                        .opacity(server.isEmpty || token.isEmpty ? 0.7 : 1)
                     }
                     .padding(18)
                     .cubbyCard()

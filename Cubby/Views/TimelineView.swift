@@ -47,10 +47,8 @@ struct TimelineView: View {
                 }
                 .listStyle(.plain)
                 .scrollContentBackground(.hidden)
+                .contentMargins(.bottom, 96, for: .scrollContent)
                 .navigationDestination(for: Memo.self) { MemoDetailView(memo: $0) }
-                .safeAreaInset(edge: .bottom) {
-                    Color.clear.frame(height: 64)
-                }
             }
         }
         .background(Theme.canvas.ignoresSafeArea())
@@ -67,7 +65,7 @@ struct TimelineView: View {
             }
             .buttonStyle(MemoButtonStyle())
             .padding(.trailing, 18)
-            .padding(.bottom, 12)
+            .padding(.bottom, 18)
         }
         .sheet(isPresented: $showCompose) {
             ComposeView()

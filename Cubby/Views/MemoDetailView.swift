@@ -76,6 +76,7 @@ struct MemoDetailView: View {
         .navigationTitle("Memo")
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(Theme.canvas, for: .navigationBar)
+        .toolbar(.hidden, for: .tabBar)
         .safeAreaInset(edge: .bottom) { composer }
         .task { await loadComments() }
     }
