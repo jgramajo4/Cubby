@@ -15,19 +15,30 @@ A Memo is basically a toot: Markdown content, a visibility setting, tags, reacti
 
 ## Requirements
 
-- Xcode 15+, iOS 17+ target
+- Xcode 26+, iOS 17+ target. App Store Connect uploads currently require Xcode 26 and the iOS 26 SDK.
 - A running Memos instance (v0.24+ recommended; built against the v0.29 `/api/v1` schema)
+- An Apple Developer Program membership to upload to TestFlight
 
 ## Setup
 
-1. **Xcode → New → App**, SwiftUI lifecycle. Name it `Cubby`, set the deployment target to iOS 17.
-2. Delete the auto-generated `ContentView.swift` and the default `…App.swift`.
-3. Drag the contents of the `Cubby/` folder here into your target (keep the `Views/` group). "Copy items if needed" on.
+1. Open `Cubby.xcodeproj` in Xcode.
+2. Select the **Cubby** target → **Signing & Capabilities**, choose your Team, and leave automatic signing on.
+3. If `xyz.gramajo.cubby` is already taken, change the bundle identifier to one you control.
 4. Build & run. On first launch:
    - **Server URL:** e.g. `memos.example.com` (https is assumed)
    - **Access token:** create one on your server under **Settings → My Account → Access Tokens**
 
 That's it — no CocoaPods/SPM packages to add.
+
+## TestFlight
+
+1. In [App Store Connect](https://appstoreconnect.apple.com), create an app with the same bundle identifier.
+2. In Xcode, set the run destination to **Any iOS Device**, then **Product → Archive**.
+3. In the Organizer, **Validate App**, then **Distribute App → App Store Connect** and upload.
+4. After processing finishes, open the app’s **TestFlight** tab and add internal testers. External testers need the TestFlight test information and a first beta review.
+5. Bump **Build** (`CURRENT_PROJECT_VERSION`) before each later upload.
+
+The project sets version `1.0`, build `1`, and `ITSAppUsesNonExemptEncryption = NO` because Cubby only uses standard HTTPS. Testers still need a reachable Memos server; prefer HTTPS via `tailscale serve`.
 
 ## Running behind Tailscale (recommended)
 
@@ -42,7 +53,7 @@ tailscale serve https / http://localhost:5230
 Now point Cubby at `https://<machine>.<your-tailnet>.ts.net`. You get a valid cert via MagicDNS, so **no App Transport Security exception is needed** — you can delete the `NSAppTransportSecurity` block from `Info.plist`.
 
 If you'd rather stay on plain HTTP (`http://…ts.net:5230`), keep the bundled `Info.plist`:
-- In Xcode, **Target → Build Settings → Packaging → Info.plist File** = `Cubby/Info.plist` (or paste the same keys into the target's **Info** tab).
+- The Xcode project already points **Info.plist File** at `Cubby/Info.plist`.
 - Use the **`.ts.net` hostname, not the raw `100.x` IP** — the CGNAT range and IP literals aren't covered by the ATS exception. WireGuard already encrypts the hop, so this is safe for a private instance; HTTPS via `serve` is just cleaner.
 
 The app maps connection failures (off-tailnet, DNS, server down) to a friendly "Is Tailscale connected?" state with a Retry button, so you're not left staring at a spinner when the tailnet is down.
